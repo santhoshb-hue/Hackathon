@@ -1,0 +1,123 @@
+/* Single source of truth. Mirrors Figma variables (file EsceuvYdBECqVrj88sNbXa).
+   Change a value here and every component updates. Never hardcode values elsewhere. */
+
+:root {
+  /* Primitives */
+  --color-neutral-000: #ffffff;
+  --color-neutral-300: #f1f1f1;
+  --color-neutral-400: #dddddd;
+  --color-neutral-500: #cccccc;
+  --color-neutral-600: #777777;
+  --color-neutral-1000: #000000;
+  --color-orange-100: #fff5ef;
+  --color-orange-200: #ffe9d6;
+  --color-orange-400: #ffcfa3;
+  --color-orange-500: #e06506;
+  --color-orange-700: #b34d00;
+  --color-green-100: #d7f3e8;
+  --color-green-700: #00802e;
+  --color-red-100: #feeeec;
+  --color-red-500: #e12b10;
+  --color-blue-100: #e5f0fa;
+  --color-blue-700: #0069ca;
+  --color-yellow-100: #fbf4e2;
+  --color-yellow-500: #f2a000;
+  --color-whatsapp-500: #25d366;
+
+  /* Spacing, radius, size */
+  --spacing-2: 2px; --spacing-4: 4px; --spacing-8: 8px; --spacing-12: 12px;
+  --spacing-16: 16px; --spacing-20: 20px; --spacing-24: 24px; --spacing-32: 32px;
+  --spacing-40: 40px; --spacing-48: 48px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-card: 16px;
+  --radius-xl: 20px; --radius-sheet: 20px; --radius-frame: 40px;
+  --radius-button: 999px; --radius-pill: 999px; --radius-full: 999px;
+  --size-icon-sm: 16px; --size-icon: 20px; --size-icon-lg: 24px;
+  --size-control-sm: 36px; --size-touch: 44px; --size-button: 56px; --size-screen: 375px; --size-screen-max: 430px;
+
+  /* Typography */
+  --font-family: 'Noto Sans Tamil', 'Inter', system-ui, sans-serif;
+  --weight-regular: 400; --weight-semibold: 600; --weight-bold: 700;
+  --type-scale: 1; /* A+ text size toggle sets this to 1.15 */
+  --lang-size-offset: 0px; /* Tamil text is 2px smaller than English (set on html[lang=ta]) */
+  --lang-size-min: 11px;  /* never smaller than this after the offset */
+  --heading-xl: 24px; --heading-xl-lh: 36px;
+  --heading-l: 20px;  --heading-l-lh: 30px;
+  --heading-m: 18px;  --heading-m-lh: 28px;
+  --header-s: 16px;   --header-s-lh: 24px;
+  --header-xs: 14px;  --header-xs-lh: 22px;
+  --body-l: 20px;     --body-l-lh: 30px;
+  --body-m: 18px;     --body-m-lh: 28px;
+  --body-s: 16px;     --body-s-lh: 24px;
+  --body-xs: 14px;    --body-xs-lh: 22px;
+  --subline-m: 12px;  --subline-m-lh: 18px;
+  --caption: 10px;    --caption-lh: 16px;
+  --subheader-s: 16px; --subheader-s-lh: 24px;
+  --subheading-xs: 14px; --subheading-xs-lh: 22px;
+
+  /* Semantic: Light theme (default) */
+  --fill-canvas: var(--color-neutral-000);
+  --fill-white: var(--color-neutral-000);
+  --fill-black: var(--color-neutral-1000);
+  --fill-neutral-lighter: var(--color-neutral-300);
+  --fill-neutral-light: var(--color-neutral-400);
+  --fill-tertiary-dark: var(--color-neutral-600);
+  --fill-primary: var(--color-orange-500);
+  --fill-primary-dark: var(--color-orange-700);
+  --fill-primary-lighter: var(--color-orange-200);
+  --fill-primary-lightest: var(--color-orange-100);
+  --fill-secondary-lighter: var(--color-green-100);
+  --fill-info-light: var(--color-blue-100);
+  --fill-warning-light: var(--color-yellow-100);
+  --fill-error-light: var(--color-red-100);
+  --fill-whatsapp: var(--color-whatsapp-500);
+  --text-black: var(--color-neutral-1000);
+  --text-tertiary: var(--color-neutral-600);
+  --text-white: var(--color-neutral-000);
+  --text-primary: var(--color-orange-500);
+  --text-primary-dark: var(--color-orange-700);
+  --text-secondary-dark: var(--color-green-700);
+  --text-info: var(--color-blue-700);
+  --text-warning: var(--color-orange-700);
+  --text-error: var(--color-red-500);
+  --stroke-tertiary-light: var(--color-neutral-400);
+  --stroke-tertiary: var(--color-neutral-500);
+  --stroke-tertiary-dark: var(--color-neutral-600);
+  --stroke-primary: var(--color-orange-500);
+  --stroke-primary-light: var(--color-orange-400);
+  --icon-primary: var(--color-orange-500);
+  --icon-black: var(--color-neutral-1000);
+  --icon-tertiary: var(--stroke-tertiary);
+  --icon-white: var(--color-neutral-000);
+  --icon-warning: var(--color-yellow-500);
+}
+
+/* Semantic: Clay & Sand mode. This is the mode your onboarding section uses in Figma,
+   so it is the default. Mapping and values read from the Figma Color collection. */
+:root {
+  --clay: #924731; --clay-pressed: #743522; --clay-tint: #f7e9df; --clay-soft: #fbf3ed;
+  --clay-border: #d6ae9c; --clay-sand: #fffbf5; --clay-neutral: #f6f0e9; --clay-line: #e9ded6;
+  --clay-line-strong: #cbb9ab; --clay-ink: #352820; --clay-muted: #6c5a4f; --clay-amber: #764417;
+
+  --fill-canvas: var(--clay-sand);
+  --fill-neutral-lighter: var(--clay-neutral);
+  --fill-neutral-light: var(--clay-line);
+  --fill-tertiary-dark: var(--clay-muted);
+  --fill-primary: var(--clay);
+  --fill-primary-dark: var(--clay-pressed);
+  --fill-primary-lighter: var(--clay-tint);
+  --fill-primary-lightest: var(--clay-soft);
+  --text-black: var(--clay-ink);
+  --text-tertiary: var(--clay-muted);
+  --text-primary: var(--clay);
+  --text-primary-dark: var(--clay-pressed);
+  --text-warning: var(--clay-amber);
+  --stroke-tertiary-light: var(--clay-line);
+  --stroke-tertiary: var(--clay-line-strong);
+  --stroke-tertiary-dark: var(--clay-muted);
+  --stroke-primary: var(--clay);
+  --stroke-primary-light: var(--clay-border);
+  --icon-primary: var(--clay);
+  --icon-black: var(--clay-ink);
+}
+
+html[lang='ta'] { --lang-size-offset: -2px; }

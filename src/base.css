@@ -1,0 +1,33 @@
+@import './tokens.css';
+
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--fill-neutral-lighter); }
+body { font-family: var(--font-family); color: var(--text-black); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+
+/* Phone frame: fills the screen on phones (320px up), at most 430px wide; stays a centred column on tablets and desktop */
+.app { width: min(100%, var(--size-screen-max)); min-height: 100vh; min-height: 100dvh; margin: 0 auto; background: var(--fill-canvas); display: flex; flex-direction: column; }
+.screen { flex: 1; display: flex; flex-direction: column; padding: var(--spacing-24) var(--spacing-24) 0; gap: var(--spacing-24); }
+.screen--tight { padding-inline: var(--spacing-20); }
+.screen__footer { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-8); padding: var(--spacing-24) 0; }
+.stack { display: flex; flex-direction: column; gap: var(--spacing-12); }
+.row { display: flex; align-items: center; gap: var(--spacing-12); }
+
+/* Text styles = Figma text styles. --type-scale drives the A+ toggle. */
+[class^='t-'], [class*=' t-'] { font-size: calc(max(var(--fs) + var(--lang-size-offset), min(var(--fs), var(--lang-size-min))) * var(--type-scale)); line-height: calc(var(--lh) * var(--type-scale)); font-weight: var(--fw); }
+.t-heading-xl { --fs: var(--heading-xl); --lh: var(--heading-xl-lh); --fw: var(--weight-bold); }
+.t-heading-l  { --fs: var(--heading-l);  --lh: var(--heading-l-lh);  --fw: var(--weight-bold); }
+.t-heading-m  { --fs: var(--heading-m);  --lh: var(--heading-m-lh);  --fw: var(--weight-bold); }
+.t-header-s   { --fs: var(--header-s);   --lh: var(--header-s-lh);   --fw: var(--weight-bold); }
+.t-header-xs  { --fs: var(--header-xs);  --lh: var(--header-xs-lh);  --fw: var(--weight-bold); }
+.t-subheader-s { --fs: var(--subheader-s); --lh: var(--subheader-s-lh); --fw: var(--weight-semibold); }
+.t-subheading-xs { --fs: var(--subheading-xs); --lh: var(--subheading-xs-lh); --fw: var(--weight-semibold); }
+.t-body-l    { --fs: var(--body-l);     --lh: var(--body-l-lh);     --fw: var(--weight-regular); }
+.t-body-m    { --fs: var(--body-m);     --lh: var(--body-m-lh);     --fw: var(--weight-regular); }
+.t-body-s     { --fs: var(--body-s);     --lh: var(--body-s-lh);     --fw: var(--weight-regular); }
+.t-body-xs    { --fs: var(--body-xs);    --lh: var(--body-xs-lh);    --fw: var(--weight-regular); }
+.t-subline-m  { --fs: var(--subline-m);  --lh: var(--subline-m-lh);  --fw: var(--weight-regular); }
+.t-caption    { --fs: var(--caption);    --lh: var(--caption-lh);    --fw: var(--weight-bold); }
+.t-muted { color: var(--text-tertiary); }
+.t-center { text-align: center; }
+.heading { display: flex; flex-direction: column; gap: var(--spacing-8); }
