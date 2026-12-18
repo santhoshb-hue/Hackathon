@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Header, Progress, Toast } from './components'
 import { strings } from './strings'
+import { who as WHO } from './strings.who.js'
 import * as S from './screens/screens'
 import * as J from './screens/journey'
 import * as M from './screens/more'
 import { DEFAULT_PREFS, NO_ACTS } from './data/match'
 
 // step -> progress segments filled (0 = no progress bar)
-const PROGRESS = { method: 1, photo: 0, checkphoto: 2, speak: 2, review: 3, height: 4, jathagam: 4, prefs: 5 }
-const BACK = { ask: 'matches', notifications: 'matches', who: 'welcome', method: 'who', photo: 'method', checkphoto: 'photo', speak: 'method', review: 'method', height: 'review', jathagam: 'review', prefs: 'jathagam', login: 'welcome', detail: 'matches', nudge: 'detail', verify: 'matches', profile: 'matches', plans: 'matches', pay: 'plans' }
+const PROGRESS = { method: 1, photo: 1, checkphoto: 1, speak: 1, review: 2, height: 2, jathagam: 3, prefs: 4, addphoto: 5 }
+const BACK = { ask: 'matches', notifications: 'matches', who: 'welcome', method: 'who', photo: 'method', checkphoto: 'method', speak: 'method', review: 'method', height: 'review', jathagam: 'review', prefs: 'jathagam', addphoto: 'prefs', done: 'addphoto', login: 'welcome', detail: 'matches', nudge: 'detail', verify: 'matches', profile: 'matches', plans: 'matches', pay: 'plans' }
 // step -> title key in the header (Figma header titles)
 const TITLE = { welcome: 'appName', matches: 'hello', login: 'loginTitle', verify: 'verifyTitle', profile: 'myProfile', plans: 'plansTitle', pay: 'payTitle', interests: 'interestsTitle', calls: 'callsTitle', notifications: 'notifTitle', ask: 'placesTitle' }
 
 const SCREENS = {
-  who: S.Who, method: S.Method, photo: S.Photo, checkphoto: S.CheckPhoto, speak: S.Speak, review: S.Review, height: S.Height, jathagam: S.Jathagam, prefs: S.Prefs, done: S.Done,
+  who: S.Who, method: S.Method, photo: S.Photo, checkphoto: S.CheckPhoto, speak: S.Speak, review: S.Review, height: S.Height, jathagam: S.Jathagam, prefs: S.Prefs, addphoto: S.AddPhoto, done: S.Done,
   welcome: M.Welcome,
   matches: J.Matches, detail: J.Detail, nudge: J.Nudge, login: J.Login, verify: J.Verify, profile: J.Profile, plans: J.Plans, pay: J.Pay,
   ask: M.Ask, interests: M.Interests, calls: M.Calls, notifications: M.Notifications,
@@ -22,7 +23,7 @@ const SCREENS = {
 // Every screen and state, for review: open /?screens
 const GALLERY = [
   ['00 Welcome', ['welcome']],
-  ['Onboarding', ['who', 'method', 'photo', 'speak', 'review', 'height', 'jathagam', 'prefs', 'done']],
+  ['Onboarding', ['who', 'method', 'photo', 'speak', 'review', 'height', 'jathagam', 'prefs', 'addphoto', 'done']],
   ['01 Curated matches', ['matches', 'matches:empty', 'matches:loading', 'matches:error', 'matches:banner', 'matches:blurred']],
   ['15 Preference question', ['ask']],
   ['17 Notifications', ['notifications']],
@@ -48,7 +49,8 @@ export default function App() {
   const [prefs, setPrefs] = useState(DEFAULT_PREFS)
   const [acts, setActs] = useState(NO_ACTS)
   const [toast, setToast] = useState(null)
-  const t = strings[lang]
+  const [who, setWho] = useState('daughter')
+  const t = { ...strings[lang], ...WHO[lang][who] }
   const [step, variant] = route.split(':')
   useEffect(() => { document.documentElement.style.setProperty('--type-scale', big ? 1.15 : 1) }, [big])
   useEffect(() => { window.scrollTo(0, 0) }, [route])
@@ -75,13 +77,13 @@ export default function App() {
   const send = (id) => { setSel(id); if (user.hasPhoto) doSend(id, true); else go('nudge') }
   const openProfile = (id) => { setSel(id); go('detail') }
 
-  const p = { prefs, setPrefs, acts, setActs, step, t, lang, setLang, go, data, setData, onResult: setData, file, setFile, sel, variant, user, setUser, send, doSend, openProfile }
+  const p = { setWho, prefs, setPrefs, acts, setActs, step, t, lang, setLang, go, data, setData, onResult: setData, file, setFile, sel, variant, user, setUser, send, doSend, openProfile, notify: setToast }
   const Screen = SCREENS[step] ?? M.Welcome
 
   return (
     <div className="app">
       <Header title={TITLE[step] ? t[TITLE[step]] : ''} onBack={BACK[step] ? () => go(BACK[step]) : null} langLabel={t.langSwitch} onLang={() => setLang(lang === 'ta' ? 'en' : 'ta')} textLabel={t.textSize} onText={() => setBig(!big)} />
-      {PROGRESS[step] > 0 && <Progress step={PROGRESS[step]} />}
+      {PROGRESS[step] > 0 && <Progress step={PROGRESS[step]} label={t.stepOf.replace('{n}', PROGRESS[step])} />}
       <Screen {...p} restart={() => { setData({}); setFile(null); go('welcome') }} />
       {toast && <Toast>{toast}</Toast>}
     </div>

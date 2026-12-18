@@ -1,8 +1,11 @@
 // Calls the local server. If the server or API key is missing, falls back to mock data so the demo flow still runs.
 export const SAMPLE_DETAILS = {
-  name: 'பிரியா S', age: '26', star: 'ரோகிணி', education: 'B.Com', job: 'வங்கி, சென்னை', native: 'மதுரை', height: '',
+  name: 'பிரியா S', age: '26', star: 'ரோகிணி', education: 'B.Com', job: 'வங்கி, சென்னை', native: 'மதுரை', height: '', marital: 'never', religion: 'hindu',
   unsure: ['star'],
 }
+const SAMPLE_EN = { name: 'Priya S', job: 'Bank, Chennai', native: 'Madurai' }
+// Sample values in the screen language, so the English screen shows no Tamil text
+export const sampleDetails = (lang) => (lang === 'en' ? { ...SAMPLE_DETAILS, ...SAMPLE_EN } : { ...SAMPLE_DETAILS })
 
 async function post(url, body) {
   const res = await fetch(url, { method: 'POST', body })

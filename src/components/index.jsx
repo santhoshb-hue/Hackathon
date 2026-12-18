@@ -1,11 +1,12 @@
+import { useState } from 'react'
 import './components.css'
 
 const PATHS = {
   back: 'M15 5l-7 7 7 7', check: 'M5 12l5 5 9-10', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0',
   users: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 19a6 6 0 0112 0M17 11a2.5 2.5 0 100-5M18 14a5 5 0 013 5',
-  pencil: 'M4 20l4-1 11-11-3-3L5 16l-1 4z', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', play: 'M8 5l11 7-11 7z',
+  pencil: 'M4 20l4-1 11-11-3-3L5 16l-1 4z', trash: 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3', pause: 'M8 5v14M16 5v14', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', play: 'M8 5l11 7-11 7z',
   stop: 'M6 6h12v12H6z', mic: 'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4',
-  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5h.01', chat: 'M4 5h16v11H9l-5 4z', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 100-6 3 3 0 000 6z',
+  plus: 'M12 5v14M5 12h14', chev: 'M9 6l6 6-6 6', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5h.01', chat: 'M4 5h16v11H9l-5 4z', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 100-6 3 3 0 000 6z',
   keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10', info: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 11v5M12 8h.01', globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18',
   shield: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z', x: 'M6 6l12 12M18 6L6 18',
   pin: 'M12 21s-6-5.5-6-11a6 6 0 0112 0c0 5.5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4z', sun: 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4', clock: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',
@@ -38,8 +39,11 @@ export const Header = ({ title, onBack, langLabel, onLang, textLabel, onText, th
   </div>
 )
 
-export const Progress = ({ step, total = 5 }) => (
-  <div className="progress">{Array.from({ length: total }, (_, i) => <div key={i} className={`progress__seg${i < step ? ' progress__seg--on' : ''}`} />)}</div>
+export const Progress = ({ step, total = 5, label }) => (
+  <div className="progress-wrap">
+    <div className="progress">{Array.from({ length: total }, (_, i) => <div key={i} className={`progress__seg${i < step ? ' progress__seg--on' : ''}`} />)}</div>
+    {label && <p className="progress__label t-body-xs t-muted">{label}</p>}
+  </div>
 )
 
 export const Button = ({ variant = 'primary', size = 'lg', icon, children, ...p }) => (
@@ -89,7 +93,7 @@ export const Heading = ({ title, sub, size = 'xl', tag, subSize = 's' }) => (
 
 export const Card = ({ children }) => <div className="card">{children}</div>
 
-export const DetailRow = ({ label, value, hint, unsure, editing, onEdit, onChange, editLabel, readOnly }) => (
+export const DetailRow = ({ label, value, hint, unsure, editing, onEdit, onChange, editLabel, readOnly, add }) => (
   <div className={`drow${unsure ? ' drow--unsure' : ''}`}>
     <div className="drow__text">
       <span className="t-body-xs t-muted">{label}</span>
@@ -98,13 +102,13 @@ export const DetailRow = ({ label, value, hint, unsure, editing, onEdit, onChang
         : <span className="t-subheader-s">{value || '—'}</span>}
       {unsure && hint && <span className="hint t-subline-m">{hint}</span>}
     </div>
-    {!readOnly && <button className="edit-btn" onClick={() => onEdit(true)}><Icon name="pencil" size={16} color="var(--icon-primary)" /><span className="t-header-xs">{editLabel}</span></button>}
+    {!readOnly && <button className="edit-btn" onClick={() => onEdit(true)}><Icon name={add || !value ? 'plus' : 'pencil'} size={16} color="var(--icon-primary)" /><span className="t-header-xs">{editLabel}</span></button>}
   </div>
 )
 
-export const ListenBack = ({ title, sub, onClick }) => (
+export const ListenBack = ({ title, sub, onClick, icon = 'play' }) => (
   <button className="listen" onClick={onClick}>
-    <span className="round"><Icon name="play" size={18} color="var(--icon-white)" fill /></span>
+    <span className="round"><Icon name={icon} size={18} color="var(--icon-white)" fill={icon === 'play'} /></span>
     <span className="drow__text"><span className="t-subheader-s">{title}</span><span className="t-body-xs t-muted">{sub}</span></span>
   </button>
 )
@@ -123,17 +127,27 @@ export const Chip = ({ pressed, onClick, children }) => (
 
 export const Or = ({ children, strong }) => <div className={`or ${strong ? 't-header-s' : 't-subheading-xs'}`}>{children}</div>
 
-export const Recording = ({ listening, tapLabel, onStop, time }) => (
+export const Recording = ({ listening, tapLabel, onStop, time, paused, onPause, onDelete, pauseLabel, deleteLabel, hint }) => (
   <div className="recording">
     <div className="row">
-      <div className="wave">{[8, 16, 24, 14, 20, 10, 22, 12, 18, 8].map((h, i) => <i key={i} style={{ height: h, animationDelay: `${i * 0.1}s` }} />)}</div>
+      <div className={`wave${paused ? ' wave--paused' : ''}`}>{[8, 16, 24, 14, 20, 10, 22, 12, 18, 8].map((h, i) => <i key={i} style={{ height: h, animationDelay: `${i * 0.1}s` }} />)}</div>
       <span className="t-subheading-xs recording__label">{listening}</span>
       {time && <span className="t-subheading-xs t-muted">{time}</span>}
     </div>
-    <div className="row">
-      <button className="stop" onClick={onStop} aria-label="stop"><span><Icon name="stop" size={32} color="var(--icon-white)" fill /></span></button>
-      <span className="t-body-s">{tapLabel}</span>
-    </div>
+    {onPause
+      ? (
+        <div className="row recording__ctl">
+          <button className="match__round" onClick={onDelete} aria-label={deleteLabel}><Icon name="trash" size={22} color="var(--text-error)" /></button>
+          <span className="t-body-xs t-center" style={{ flex: 1 }}>{hint}</span>
+          <button className="match__round" onClick={onPause} aria-label={pauseLabel}><Icon name={paused ? 'play' : 'pause'} size={22} fill={paused} /></button>
+        </div>
+      )
+      : (
+        <div className="row">
+          <button className="stop" onClick={onStop} aria-label="stop"><span><Icon name="stop" size={32} color="var(--icon-white)" fill /></span></button>
+          <span className="t-body-s">{tapLabel}</span>
+        </div>
+      )}
   </div>
 )
 
@@ -150,18 +164,19 @@ export const Shutter = ({ label, onClick }) => (
 )
 
 // Match card: mirrors the Figma "Match card" component (photo, name, verified, details, why box, actions).
-export const MatchCard = ({ blur, photo, initial, name, verified, verifiedLabel, meta, extra, line, tags = [], whyTitle, why, sendLabel, skipLabel, onOpen, onSend, onSkip }) => (
-  <div className="match">
-    <button className="match__photo" onClick={onOpen} aria-label={name}>
-      <Photo src={photo} initial={initial} width="100%" height="100%" blur={blur} />
+export const MatchCard = ({ locked, blur, photo, initial, name, verified, verifiedLabel, meta, extra, line, lines, tags = [], whyTitle, why, sendLabel, skipLabel, whatsappLabel, callLabel, paid, onOpen, onSend, onSkip, onWhatsapp, onCall }) => (
+  <div className={`match${locked ? ' match--locked' : ''}`}>
+    <button className="match__photo" onClick={locked ? undefined : onOpen} aria-label={name} tabIndex={locked ? -1 : undefined}>
+      <Photo src={photo} initial={initial} width="100%" height="100%" blur={blur || locked} />
       {verified && <span className="match__verified t-caption"><Icon name="shield" size={16} color="var(--text-info)" />{verifiedLabel}</span>}
       {tags.length > 0 && <span className="match__tags">{tags.map((x) => <Tag key={x.text} tone={x.tone} icon={x.icon}>{x.text}</Tag>)}</span>}
     </button>
     <div className="match__body">
       <button className="match__top" onClick={onOpen}>
         <span className="t-heading-m">{name}</span>
-        <span className="match__meta t-body-s">{[meta, extra].filter(Boolean).join(' · ')}</span>
+        {(meta || extra) && <span className="match__meta t-body-s">{[meta, extra].filter(Boolean).join(' · ')}</span>}
         {line && <span className="match__meta t-body-s">{line}</span>}
+        {lines && lines.filter(Boolean).map((l) => <span key={l} className="match__meta t-body-s">{l}</span>)}
       </button>
       {why && (
         <div className="match__why">
@@ -172,7 +187,15 @@ export const MatchCard = ({ blur, photo, initial, name, verified, verifiedLabel,
       {sendLabel && (
         <div className="match__actions">
           <button className="match__send t-header-xs" onClick={onSend}>{sendLabel}</button>
-          {skipLabel && <button className="match__skip t-header-xs" onClick={onSkip}>{skipLabel}</button>}
+          {skipLabel && whatsappLabel
+            ? <>
+                <button className="match__round" onClick={onSkip} aria-label={skipLabel}><Icon name="x" size={22} /></button>
+                <button className="match__round" onClick={onWhatsapp} aria-label={whatsappLabel}>
+                  <svg className="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-success)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg>
+                </button>
+                {paid && <button className="match__round" onClick={onCall} aria-label={callLabel}><Icon name="phone" size={22} /></button>}
+              </>
+            : skipLabel && <button className="match__skip t-header-xs" onClick={onSkip}>{skipLabel}</button>}
         </div>
       )}
     </div>
@@ -320,6 +343,21 @@ export const IdentityCard = ({ title, meta, tag, tagTone }) => (
 )
 
 // Bottom sheet over a dimmed screen.
+// Bottom sheet with ready choices (no typing). Used by the Review screen's Edit and Add buttons.
+export const PickSheet = ({ title, sub, options, lang, value, onSave, onClose, saveLabel }) => {
+  const [sel, setSel] = useState(value)
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div className="sheet sheet--pick" role="dialog" aria-label={title}>
+        <span className="sheet__grab" />
+        <div className="stack" style={{ gap: 'var(--spacing-4)', width: '100%' }}><h2 className="t-heading-l">{title}</h2><p className="t-body-s t-muted">{sub}</p></div>
+        <div className="wrap">{options.map((x) => <Chip key={x.id} pressed={sel === x.id} onClick={() => setSel(x.id)}>{x[lang]}</Chip>)}</div>
+        <Button onClick={() => onSave(sel)}>{saveLabel}</Button>
+      </div>
+    </>
+  )
+}
 export const Sheet = ({ children }) => (<><div className="scrim" /><div className="sheet">{children}</div></>)
 
 // Toast.

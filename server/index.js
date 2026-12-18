@@ -7,10 +7,12 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { SarvamAIClient } from 'sarvamai'
+import { PICK, PICK_KEYS } from '../src/data/fields.js'
 
 const { SARVAM_API_KEY } = process.env
-const FIELDS = 'name, age, star (nakshatra), education, job, native (native place), height, unsure (array of field names you are not confident about)'
-const PROMPT = `Extract matrimony profile fields from this text. It may be Tamil, English or mixed. Reply with ONLY a JSON object with keys: ${FIELDS}. Use Tamil script for values when the source is Tamil. Use "" for missing fields, and never guess: list doubtful fields in "unsure".`
+const FIELDS = 'name, age, star (nakshatra), education, job, native (native place), height, caste, subcaste (sub-caste), income (annual income), marital (marital status), religion, unsure (array of field names you are not confident about)'
+const CODED = PICK_KEYS.map((k) => `${k}: ${PICK[k].map((x) => x.id).join(' | ')}`).join('; ')
+const PROMPT = `Extract matrimony profile fields from this text. It may be Tamil, English or mixed. Reply with ONLY a JSON object with keys: ${FIELDS}. Use Tamil script for values when the source is Tamil. Use "" for missing fields, and never guess: list doubtful fields in "unsure". For these five keys reply with ONE of the ids only, never words (a caste, sub-caste or income that is not in the list is "other" for caste and sub-caste, and "" for income): ${CODED}.`
 
 function sarvam() {
   if (!SARVAM_API_KEY) throw Object.assign(new Error('no SARVAM_API_KEY'), { status: 503 })
@@ -31,7 +33,10 @@ async function extractFields(text) {
   const msg = res.choices?.[0]?.message
   const out = msg?.content || msg?.reasoning_content || '{}' // reasoning_content only if the answer was cut off
   const json = out.slice(out.lastIndexOf('{'), out.lastIndexOf('}') + 1)
-  try { return JSON.parse(json) } catch { throw fail(new Error('could not read fields from the model answer')) }
+  let data
+  try { data = JSON.parse(json) } catch { throw fail(new Error('could not read fields from the model answer')) }
+  for (const k of PICK_KEYS) if (!PICK[k].some((x) => x.id === data[k])) data[k] = '' // keep only ids the app knows
+  return data
 }
 
 // Speech -> text, using Sarvam speech-to-text.

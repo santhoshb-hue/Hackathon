@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Chip, Heading, Card, DetailRow, ListenBack, Note, Option, Tag, TimeTile, MatchCard, BottomNav, SuggestionCard, StateBlock, LoadingCard, PhoneField, CodeBoxes, PlanCard, CompareTable, CountPicker, PoruthamCard, VerifyBanner, IdentityCard, Sheet, Photo, Icon } from '../components'
 import { getProfiles, getProfile } from '../data/profiles'
-import { rankMatches } from '../data/match'
+import { rankMatches, DEFAULT_PREFS } from '../data/match'
+import { PICK } from '../data/fields'
 
 const fmt = (s, o = {}) => Object.entries(o).reduce((a, [k, v]) => a.replaceAll(`{${k}}`, v), s)
 const Footer = ({ children, bar }) => <div className={`screen__footer${bar ? ' screen__footer--bar' : ''}`}>{children}</div>
@@ -15,6 +16,7 @@ export function Matches({ t, lang, data, go, variant, user, openProfile, send, p
   const [v, setV] = useState(variant)
   useEffect(() => setV(variant), [variant])
   const [suggest, setSuggest] = useState(true)
+  const [later, setLater] = useState(false)
   const name = String(data.name ?? '').split(' ')[0] || (lang === 'ta' ? 'பிரியா' : 'Priya')
   const ranked = rankMatches(getProfiles('male'), prefs, acts)
   const blurred = v === 'blurred'
@@ -28,7 +30,7 @@ export function Matches({ t, lang, data, go, variant, user, openProfile, send, p
   const body = v === 'loading' ? (
     <><span className="t-body-m t-muted">{t.loadingMatches}</span><LoadingCard /><LoadingCard /></>
   ) : v === 'empty' || ranked.length === 0 ? (
-    <StateBlock icon="users" title={t.emptyTitle} body={t.emptyBody}><Button onClick={() => { setPrefs({ ...prefs, chennai: true, madurai: true, vellore: true, porutham: false, under32: false }); setActs((a) => ({ ...a, skipped: [] })); setV(undefined) }}>{t.showAllPlaces}</Button></StateBlock>
+    <StateBlock icon="users" title={t.emptyTitle} body={t.emptyBody}><Button onClick={() => { setPrefs({ ...DEFAULT_PREFS, chennai: true, madurai: true, vellore: true }); setActs((a) => ({ ...a, skipped: [] })); setV(undefined) }}>{t.showAllPlaces}</Button></StateBlock>
   ) : v === 'error' ? (
     <StateBlock icon="alert" tone="warning" title={t.errMatches} body={t.errNet}><Button onClick={() => setV(undefined)}>{t.tryAgain}</Button></StateBlock>
   ) : (
@@ -42,20 +44,36 @@ export function Matches({ t, lang, data, go, variant, user, openProfile, send, p
       {(blurred ? ranked.slice(0, 2) : ranked).map(({ p, why }, i) => {
         const x = p[lang]
         const shown = blurred ? x.name.split(' ').map((w) => w[0] + '•••').join(' ') : x.name
-        const tags = [{ tone: 'soft', icon: 'star', text: fmt(t.poruthamTag, { n: p.porutham }) }]
-        if (p.sameNative) tags.push({ tone: 'success', text: t.sameNative })
         return (
           <div key={p.id} className="stack">
             <MatchCard blur={blurred} photo={p.photo} initial={x.name[0]} name={`${shown}, ${p.age}`} verified={p.verified} verifiedLabel={t.verified}
-              meta={`${x.job} · ${x.cityName}`} extra={`${p.height} · ${x.starName}`} tags={tags}
-              whyTitle={t.whyTitle} why={whyFor(t, p, lang, why)}
-              sendLabel={t.sendInterest} whatsappLabel={t.whatsapp} skipLabel={t.skipCard}
+              lines={[`${x.job} · ${x.cityName} · ${pickOf(p, lang, 'income')}`, `${p.height} · ${x.starName}`, `${pickOf(p, lang, 'caste')} · ${pickOf(p, lang, 'subcaste')}`]}
+              whyTitle={t.whyTitle} why={[fmt(t.poruthamTag, { n: p.porutham }), whyFor(t, p, lang, why)].join(' · ')}
+              paid={user.paid} sendLabel={t.sendInterest} skipLabel={t.skipCard} whatsappLabel={t.waLbl} callLabel={t.callNowLbl}
+              onWhatsapp={() => (user.paid ? openProfile(p.id) : go('plans'))} onCall={() => openProfile(p.id)}
               onOpen={() => openProfile(p.id)} onSend={() => send(p.id)} onSkip={() => setActs((a) => ({ ...a, skipped: [...a.skipped, p.id] }))} />
             {i === 2 && suggest && !blurred && <SuggestionCard question={fmt(t.suggestQ, { city: x.cityName })} reason={fmt(t.suggestWhy, { city: x.cityName })} yesLabel={t.suggestYes} noLabel={t.suggestNo} footnote={t.suggestNote} onYes={() => setSuggest(false)} onNo={() => setSuggest(false)} />}
           </div>
         )
       })}
-      <Button variant="secondary" onClick={() => go('plans')}>{t.showFive}</Button>
+      {!blurred && !later && (
+        <div className="unlock">
+          <div className="stack" style={{ gap: 'var(--spacing-4)' }}>
+            <h2 className="t-heading-l">{t.unlockHead}</h2>
+            <p className="t-body-xs t-muted">{t.unlockSub}</p>
+          </div>
+          {ranked.slice(-2).map(({ p }) => {
+            const x = p[lang]
+            return <MatchCard key={p.id} locked photo={p.photo} initial={x.name[0]} name={`${x.name.split(' ').map((w) => w[0] + '•••').join(' ')}, ${p.age}`} verified={p.verified} verifiedLabel={t.verified} meta={`${x.job} · ${x.cityName}`} extra={`${p.height} · ${x.starName}`} tags={[{ tone: 'soft', icon: 'star', text: fmt(t.poruthamTag, { n: p.porutham }) }]} />
+          })}
+          <div className="unlock__box">
+            <h3 className="t-header-s">{t.unlockBenefitsT}</h3>
+            {['ub1', 'ub2', 'ub3', 'ub4'].map((k) => <div key={k} className="unlock__row"><Icon name="check" size={18} color="var(--text-secondary-dark)" /><span className="t-body-s">{t[k]}</span></div>)}
+          </div>
+          <Button onClick={() => go('plans')}>{t.unlockCta}</Button>
+          <Button variant="link" onClick={() => setLater(true)}>{t.unlockLater}</Button>
+        </div>
+      )}
     </>
   )
   return (
@@ -75,9 +93,11 @@ export function Matches({ t, lang, data, go, variant, user, openProfile, send, p
 }
 
 // 02 Profile detail (+ Loading, Error). Also the background of the photo nudge.
+const pickOf = (p, lang, k) => PICK[k].find((o) => o.id === p[k])?.[lang] ?? ''
 export function Detail({ t, lang, go, sel, variant, send }) {
   const p = getProfile(sel)
   const x = p[lang]
+  const pick = (k) => PICK[k].find((o) => o.id === p[k])?.[lang] ?? ''
   const [v, setV] = useState(variant)
   useEffect(() => setV(variant), [variant])
   if (v === 'loading') return <div className="screen screen--flush"><div className="stack" style={{ paddingTop: 'var(--spacing-24)' }}><span className="t-body-m t-muted">{t.loadingProfile}</span><LoadingCard /></div></div>
@@ -102,7 +122,7 @@ export function Detail({ t, lang, go, sel, variant, send }) {
       <Note icon="sparkles" tone="brand" title={t.whyTitle}>{reason}</Note>
       <div className="stack" style={{ gap: 'var(--spacing-8)' }}>
         <span className="t-header-s">{t.detailsTitle}</span>
-        <Card>{[['dHeight', p.height], ['dStar', x.starName], ['dEdu', x.education], ['dNative', x.nativeName], ['dFamily', p.family[lang]]].map(([k, val]) => <DetailRow key={k} readOnly label={t[k]} value={val} />)}</Card>
+        <Card>{[[t.dHeight, p.height], [t.dStar, x.starName], [t.dEdu, x.education], [t.fIncome, pick('income')], [t.dNative, x.nativeName], [t.fMarital, pick('marital')], [t.fReligion, pick('religion')], [t.fCaste, pick('caste')], [t.fSubcaste, pick('subcaste')], [t.dFamily, p.family[lang]]].map(([k, val]) => <DetailRow key={k} readOnly label={k} value={val} />)}</Card>
       </div>
       <PoruthamCard title={t.poruthamTitle} sub={fmt(t.poruthamOf, { n: p.porutham })} score={p.porutham} checks={[t.rajju, t.dinam, t.ganam, t.yoni]} reportLabel={t.fullReport} onReport={() => go('plans')} />
       <ListenBack title={t.familyVoice} sub={t.familyVoiceSub} onClick={speak} />
@@ -221,7 +241,7 @@ export function Profile({ t, data, go, variant, user }) {
 export function Plans({ t, go, user, setUser }) {
   const n = user.count || '50'
   const rows = [
-    [t.cmpId, false, true, 'bold'], [t.cmpAuto, false, true],
+    [t.cmpId, false, true, 'bold'], [t.cmpAuto, false, true], [t.cmpVoice, false, true],
     [t.cmpFamily, false, true], [t.cmpHoro, false, true],
   ]
   return (
@@ -237,7 +257,7 @@ export function Plans({ t, go, user, setUser }) {
 }
 
 // 08 Payment (mock): pay | success | error
-export function Pay({ t, go, variant, user }) {
+export function Pay({ t, go, variant, user, setUser }) {
   const [how, setHow] = useState('upi')
   const planName = fmt(t.packName, { n: user.count || '50' })
   if (variant === 'success') return (
@@ -252,7 +272,7 @@ export function Pay({ t, go, variant, user }) {
       <Card><DetailRow readOnly label={t.sumPlan} value={planName} /><DetailRow readOnly label={t.sumAmount} value={t.price} /></Card>
       <div className="stack">{[['upi', t.upi], ['card', t.card], ['netbank', t.netbank]].map(([k, l]) => <Option key={k} title={l} sub="" on={how === k} onClick={() => setHow(k)} />)}</div>
       <Note icon="info" tone="info">{t.sampleNote}</Note>
-      <Footer><Button onClick={() => go('pay:success')}>{fmt(t.payBtn, { price: t.price })}</Button><Button variant="link" onClick={() => go('matches')}>{t.notNow}</Button></Footer>
+      <Footer><Button onClick={() => { setUser((u) => ({ ...u, paid: true })); go('pay:success') }}>{fmt(t.payBtn, { price: t.price })}</Button><Button variant="link" onClick={() => go('matches')}>{t.notNow}</Button></Footer>
     </div>
   )
 }
